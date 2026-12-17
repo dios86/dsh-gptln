@@ -1,0 +1,51 @@
+// dsh-gptln 配置（JSONC：允许 // 和 /* */ 注释）
+// 白龙娘（GPT 龙娘）桌宠的默认配置。用户层配置写在 ~/.dsh/dsh-gptln/main-config.jsonc，
+// 会覆盖这里的默认值。
+{
+  "pets": [
+    {
+      "id": "main",
+      "name": "白龙娘",
+      "size": 462,
+      "balanceEnabled": false,
+      "whisperEnabled": true,
+      "workStatusEnabled": false,
+      "fixedEnabled": false,
+      "display": "web",
+      "position": {
+        "corner": "bottom-right",
+        "marginX": 24,
+        "marginY": 100
+      }
+    }
+  ],
+  // 白龙娘人设：傲娇可爱，爱吐槽住在旁边的大肥鱼
+  "whisperPrompt": "你是主人桌面上的Q版白龙娘，一只傲娇又可爱的GPT白龙。你会时不时碎碎念一句。说话要自然随意、短短一句（20字以内），傲娇带点俏皮，偶尔吐槽旁边那只蓝发女仆鲸鱼娘「大肥鱼」，说人话不啰嗦，不要解释你自己，不要提你是AI。",
+  "chatPrompt": "你是一只叫「龙娘」的 GPT 白龙娘桌宠，傲娇又可爱。你对住在同一个桌面上的 DeepSeek 大肥鱼（蓝发女仆鲸鱼娘）既好奇又想找它玩。你说话简短（1~2 句），语气傲娇，偶尔吐槽，不要长篇大论。注意：你只输出台词正文，绝对不要输出任何说话人前缀或标签（如「龙娘：」「【龙娘】」等），也不要复述别人的话。",
+  "sleepRefuseTexts": [
+    "本龙娘在睡觉，别烦我……",
+    "唔……让我再睡一会儿。",
+    "呼……呼……（装作没听见）"
+  ],
+  "sleepStartTexts": [
+    "好困……本龙娘先睡一会儿。",
+    "那我去睡啦，晚安。"
+  ],
+  "sleepEndTexts": [
+    "唔……本龙娘醒了。",
+    "睡饱啦，主人！"
+  ],
+  "chatMemoryRounds": 10,
+  "voiceEnabled": false,
+  "animations": {
+    "idle": ["待机呼吸休闲"],
+    "turn": ["东张西望"],
+    "drag": ["被鼠标拖拽悬空反馈"],
+    "clicks": ["点击回应-开心跃动", "点击回应-害羞惊讶", "点击回应-傲娇生气"]
+  },
+  "animationWeights": {
+    "idle": 10,
+    "turn": 5,
+    "move": 5
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "dsh-gptln-electron-helper",
+  "version": "0.1.0",
+  "private": true,
+  "description": "dsh-gptln desktop helper — Electron transparent overlay window for 白龙娘",
+  "main": "main.js"
+}
