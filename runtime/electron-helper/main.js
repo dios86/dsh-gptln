@@ -97,6 +97,14 @@ function deskGeometry() {
   };
 }
 
+// ===== 白龙娘画布几何（与渲染端 renderer.js 的 PET_W/PET_H/MARGIN/TOP_MARGIN 一致）=====
+const BASE_W = 180;
+const BASE_H = 230;
+const WND_MARGIN = Math.round(BASE_W * 0.6); // 左右/底部余量（气泡/菜单）
+const WND_TOP_MARGIN = 220; // 顶部余量（容纳变身放大到 1.85 倍，头部不被裁切）
+const PET_WINDOW_W = BASE_W + WND_MARGIN * 2; // 396
+const PET_WINDOW_H = BASE_H + WND_TOP_MARGIN + WND_MARGIN; // 558
+
 // ===== 窗口 =====
 let petWindow = null;
 let windowIgnore = false; // 默认整窗可交互（不穿透），保证点击/拖动/右键立即可用
@@ -121,13 +129,8 @@ function setWindowIgnore(ignore) {
 
 function createPetWindow() {
   const geo = deskGeometry();
-  // 白龙娘画布：base 180×230 CSS px（与 client 端一致），加四周余量给气泡
-  const BASE_W = 180;
-  const BASE_H = 230;
-  const margin = Math.round(BASE_W * 0.6); // 左右/底部余量（气泡/菜单）
-  const topMargin = 220; // 顶部余量（容纳变身放大到 1.85 倍，头部不被裁切）
-  const width = BASE_W + margin * 2;
-  const height = BASE_H + topMargin + margin;
+  const width = PET_WINDOW_W;
+  const height = PET_WINDOW_H;
 
   const win = new BrowserWindow({
     x: geo.hull.x + geo.hull.width - width - 40,
@@ -265,9 +268,8 @@ function registerIpc() {
   ipcMain.on('pet:move-to-corner', () => {
     if (!petWindow || petWindow.isDestroyed()) return;
     const geo = deskGeometry();
-    const b = petWindow.getBounds();
-    const nx = geo.hull.x + geo.hull.width - b.width - 40;
-    const ny = geo.hull.y + geo.hull.height - b.height - 20;
+    const nx = geo.hull.x + geo.hull.width - PET_WINDOW_W - 40;
+    const ny = geo.hull.y + geo.hull.height - PET_WINDOW_H - 20;
     petWindow.setPosition(nx, ny, false);
   });
 
@@ -323,9 +325,19 @@ function pickWanderTarget(win, minDist, maxDist) {
   const margin = 24;
   const minX = geo.hull.x + margin;
   const minY = geo.hull.y + margin;
-  const maxX = geo.hull.x + geo.hull.width - b.width - margin;
-  const maxY = geo.hull.y + geo.hull.height - b.height - margin;
-  if (maxX <= minX || maxY <= minY) return null; // 屏幕太小，不移动
+  // 关键：用固定的逻辑窗口尺寸（PET_WINDOW_W/H），不用 getBounds() 的 width/height。
+  // 高 DPI（150%）下 getBounds() 会把窗口尺寸放大约 1.25 倍，导致 maxY 被错误压缩到
+  // 屏幕顶部一小块，窗口漂到顶部后 maxY<=minY，从而「无可用目标」、移动失效。
+  const maxX = geo.hull.x + geo.hull.width - PET_WINDOW_W - margin;
+  const maxY = geo.hull.y + geo.hull.height - PET_WINDOW_H - margin;
+  if (maxX <= minX || maxY <= minY) {
+    process.stderr.write(
+      '[wander] 屏幕过小：hull=(' + geo.hull.x + ',' + geo.hull.y + ',' + geo.hull.width + ',' + geo.hull.height +
+      ') getBounds=(' + b.x + ',' + b.y + ',' + b.width + ',' + b.height +
+      ') 逻辑窗口=(' + PET_WINDOW_W + ',' + PET_WINDOW_H + ')\n',
+    );
+    return null; // 屏幕太小，不移动
+  }
   let tx = b.x;
   let ty = b.y;
   for (let i = 0; i < 40; i++) {
